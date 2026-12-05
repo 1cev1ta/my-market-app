@@ -39,8 +39,19 @@ public class OrderLine {
         this.quantity = quantity;
     }
 
-    public long getProductId() { return productId; }
-    public String getTitle() { return title; }
-    public long getPrice() { return price; }
-    public int getQuantity() { return quantity; }
+    public long getProductId() {
+        return productId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public long getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
 }

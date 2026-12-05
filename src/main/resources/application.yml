@@ -17,6 +17,8 @@ server:
   port: ${PORT:8080}
   servlet:
     session:
+      persistent: true
+      store-dir: ./data/sessions
       cookie:
         http-only: true
         same-site: lax

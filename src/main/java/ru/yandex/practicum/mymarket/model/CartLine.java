@@ -35,15 +35,25 @@ public class CartLine {
         this.quantity = 1;
     }
 
-    public Long getId() { return id; }
-    public Product getProduct() { return product; }
-    public int getQuantity() { return quantity; }
+    public Long getId() {
+        return id;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
     public void increase() {
         if (quantity >= 999) {
             throw new IllegalArgumentException("Максимум 999 единиц одного товара");
         }
         quantity++;
     }
+
     public void decrease() {
         if (quantity <= 1) {
             throw new IllegalStateException("Последнюю единицу нужно удалить из корзины");

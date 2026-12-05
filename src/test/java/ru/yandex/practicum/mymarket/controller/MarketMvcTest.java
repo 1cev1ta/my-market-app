@@ -10,16 +10,20 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
-import ru.yandex.practicum.mymarket.dto.ItemDto;
 import ru.yandex.practicum.mymarket.model.Product;
 import ru.yandex.practicum.mymarket.repository.ProductRepository;
 
-import java.util.List;
 
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -109,6 +113,16 @@ class MarketMvcTest {
         mvc.perform(get("/orders/999999")).andExpect(status().isNotFound());
         mvc.perform(post("/items").param("id", product.getId().toString())).andExpect(status().isBadRequest());
         mvc.perform(post("/items/{id}", product.getId()).param("action", "DELETE")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void escapesProductTextInsteadOfRenderingExecutableMarkup() throws Exception {
+        products.save(new Product("<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "images/mug.svg", 100));
+
+        mvc.perform(get("/items"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("&lt;script&gt;alert(1)&lt;/script&gt;")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("<script>alert(1)</script>"))));
     }
 
     @Test

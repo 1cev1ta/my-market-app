@@ -50,7 +50,15 @@ public class PurchaseOrder {
         }
     }
 
-    public Long getId() { return id; }
-    public long getTotalSum() { return totalSum; }
-    public List<OrderLine> getItems() { return List.copyOf(items); }
+    public Long getId() {
+        return id;
+    }
+
+    public long getTotalSum() {
+        return totalSum;
+    }
+
+    public List<OrderLine> getItems() {
+        return List.copyOf(items);
+    }
 }

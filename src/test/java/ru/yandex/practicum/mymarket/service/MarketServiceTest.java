@@ -3,6 +3,8 @@ package ru.yandex.practicum.mymarket.service;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,11 +17,16 @@ import ru.yandex.practicum.mymarket.model.Product;
 import ru.yandex.practicum.mymarket.repository.ProductRepository;
 
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -167,8 +174,13 @@ class MarketServiceTest {
     void serializesConcurrentCartUpdates() throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
-            var first = executor.submit(() -> { start.await(); carts.change(cartId, product.getId(), CartAction.PLUS); return true; });
-            var second = executor.submit(() -> { start.await(); carts.change(cartId, product.getId(), CartAction.PLUS); return true; });
+            Callable<Boolean> add = () -> {
+                start.await();
+                carts.change(cartId, product.getId(), CartAction.PLUS);
+                return true;
+            };
+            var first = executor.submit(add);
+            var second = executor.submit(add);
             start.countDown();
             assertTrue(first.get(10, TimeUnit.SECONDS));
             assertTrue(second.get(10, TimeUnit.SECONDS));
@@ -177,11 +189,34 @@ class MarketServiceTest {
     }
 
     @Test
+    void rejectsQuantityAboveLimitWithoutChangingCart() {
+        carts.change(cartId, product.getId(), CartAction.PLUS);
+        jdbc.update("UPDATE cart_lines SET quantity = 999 WHERE cart_id = ?", cartId);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carts.change(cartId, product.getId(), CartAction.PLUS));
+
+        assertEquals(999, carts.get(cartId).items().getFirst().count());
+        assertEquals(499500, carts.get(cartId).total());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 5, 10, 20, 50, 100})
+    void supportsEveryRequiredPageSize(int pageSize) {
+        var page = catalog.find(cartId, "", SortMode.NO, 1, pageSize);
+
+        assertEquals(pageSize, page.paging().pageSize());
+        assertEquals(1, page.paging().pageNumber());
+        assertFalse(page.paging().hasNext());
+        assertEquals(3, page.items().getFirst().size());
+    }
+
+    @Test
     void preventsDuplicatePurchaseOnConcurrentRequests() throws Exception {
         carts.change(cartId, product.getId(), CartAction.PLUS);
         CountDownLatch start = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Boolean> buy = () -> {
+            Callable<Boolean> buy = () -> {
                 start.await();
                 try {
                     orders.buy(cartId);

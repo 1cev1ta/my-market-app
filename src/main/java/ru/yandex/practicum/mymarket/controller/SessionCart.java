@@ -2,6 +2,7 @@ package ru.yandex.practicum.mymarket.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.WebUtils;
 import ru.yandex.practicum.mymarket.service.CartService;
 
 @Component
@@ -14,7 +15,7 @@ public class SessionCart {
     }
 
     public String id(HttpSession session) {
-        synchronized (session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
             String id = (String) session.getAttribute(ATTRIBUTE);
             if (id == null) {
                 id = carts.create();

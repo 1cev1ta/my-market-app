@@ -15,6 +15,11 @@ public class Cart {
     protected Cart() {
     }
 
-    public Cart(String id) { this.id = id; }
-    public String getId() { return id; }
+    public Cart(String id) {
+        this.id = id;
+    }
+
+    public String getId() {
+        return id;
+    }
 }

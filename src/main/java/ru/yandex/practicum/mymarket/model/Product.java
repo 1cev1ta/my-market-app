@@ -32,9 +32,23 @@ public class Product {
         this.price = price;
     }
 
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public String getImagePath() { return imagePath; }
-    public long getPrice() { return price; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public long getPrice() {
+        return price;
+    }
 }

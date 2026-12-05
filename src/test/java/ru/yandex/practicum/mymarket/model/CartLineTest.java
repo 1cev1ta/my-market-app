@@ -1,8 +1,10 @@
 package ru.yandex.practicum.mymarket.model;
 
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CartLineTest {
     @Test
@@ -28,7 +30,7 @@ class CartLineTest {
 
     @Test
     void rejectsEmptyOrder() {
-        assertThrows(IllegalArgumentException.class, () -> new PurchaseOrder(new Cart("cart"), java.util.List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new PurchaseOrder(new Cart("cart"), List.of()));
     }
 
     private CartLine line() {
