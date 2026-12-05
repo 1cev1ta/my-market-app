@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Кружка путешественника",
+    "description": "Дополнительный товар из JSON-файла",
+    "imgPath": "images/mug.svg",
+    "price": 950
+  },
+  {
+    "title": "Блокнот разработчика",
+    "description": "Блокнот для идей и планов",
+    "imgPath": "images/notebook.svg",
+    "price": 750
+  }
+]
