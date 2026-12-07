@@ -9,11 +9,17 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import ru.yandex.practicum.mymarket.service.NotFoundException;
+import ru.yandex.practicum.mymarket.service.InvalidPaginationException;
 
 import java.util.Map;
 
 @RestControllerAdvice
 public class MarketExceptionHandler {
+    @ExceptionHandler(InvalidPaginationException.class)
+    public ResponseEntity<Map<String, Object>> invalidPagination(InvalidPaginationException exception) {
+        return response(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(NotFoundException exception) {
         return response(HttpStatus.NOT_FOUND, exception.getMessage());

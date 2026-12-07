@@ -118,6 +118,14 @@ class MarketMvcTest {
     }
 
     @Test
+    void returnsBadRequestForOffsetOutsideJpaRange() throws Exception {
+        mvc.perform(get("/items").param("pageNumber", "2147483647").param("pageSize", "100"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Смещение страницы превышает допустимый предел JPA"));
+    }
+
+    @Test
     void escapesProductTextInsteadOfRenderingExecutableMarkup() throws Exception {
         products.save(new Product("<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "images/mug.svg", 100));
 

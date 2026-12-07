@@ -158,8 +158,30 @@ class MarketServiceTest {
     void rejectsInvalidPagesAndMissingProducts() {
         assertThrows(IllegalArgumentException.class, () -> catalog.find(cartId, "", SortMode.NO, 0, 5));
         assertThrows(IllegalArgumentException.class, () -> catalog.find(cartId, "", SortMode.NO, 1, 3));
+        assertThrows(InvalidPaginationException.class,
+                () -> catalog.find(cartId, "", SortMode.NO, Integer.MAX_VALUE, 100));
         assertThrows(NotFoundException.class, () -> catalog.get(cartId, Long.MAX_VALUE));
         assertThrows(NotFoundException.class, () -> carts.change(cartId, Long.MAX_VALUE, CartAction.PLUS));
+    }
+
+    @Test
+    void acceptsOffsetImmediatelyBelowJpaLimit() {
+        int lastPage = Integer.MAX_VALUE / 2 + 1;
+        var page = catalog.find(cartId, "", SortMode.NO, lastPage, 2);
+
+        assertEquals(lastPage, page.paging().pageNumber());
+        assertTrue(page.items().isEmpty());
+        assertTrue(page.paging().hasPrevious());
+        assertFalse(page.paging().hasNext());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 5, 10, 20, 50, 100})
+    void rejectsFirstPageBeyondJpaOffsetLimit(int pageSize) {
+        int lastPage = Integer.MAX_VALUE / pageSize + 1;
+        assertTrue(catalog.find(cartId, "", SortMode.NO, lastPage, pageSize).items().isEmpty());
+        assertThrows(InvalidPaginationException.class,
+                () -> catalog.find(cartId, "", SortMode.NO, lastPage + 1, pageSize));
     }
 
     @Test

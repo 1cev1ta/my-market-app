@@ -36,7 +36,11 @@ public class CatalogService {
 
     public CatalogPage find(String cartId, String search, SortMode sort, int pageNumber, int pageSize) {
         if (pageNumber < 1 || !PAGE_SIZES.contains(pageSize)) {
-            throw new IllegalArgumentException("Недопустимые параметры страницы");
+            throw new InvalidPaginationException("Недопустимые параметры страницы");
+        }
+        long offset = ((long) pageNumber - 1) * pageSize;
+        if (offset > Integer.MAX_VALUE) {
+            throw new InvalidPaginationException("Смещение страницы превышает допустимый предел JPA");
         }
         if (search.length() > 200) {
             throw new IllegalArgumentException("Поисковая строка длиннее 200 символов");
