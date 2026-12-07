@@ -29,8 +29,8 @@ public class CartController {
 
     @PostMapping("/cart/items")
     public String change(@RequestParam long id, @RequestParam CartAction action,
-                          HttpSession session, Model model) {
+                          HttpSession session) {
         carts.change(sessionCart.id(session), id, action);
-        return cart(session, model);
+        return "redirect:/cart/items";
     }
 }

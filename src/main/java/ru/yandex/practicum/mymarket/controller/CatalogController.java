@@ -64,10 +64,10 @@ public class CatalogController {
 
     @PostMapping("/items/{id}")
     public String changeItem(@PathVariable long id, @RequestParam CartAction action,
-                             HttpSession session, Model model) {
+                             HttpSession session) {
         requireCatalogAction(action);
         carts.change(sessionCart.id(session), id, action);
-        return item(id, session, model);
+        return "redirect:/items/" + id;
     }
 
     private void requireCatalogAction(CartAction action) {

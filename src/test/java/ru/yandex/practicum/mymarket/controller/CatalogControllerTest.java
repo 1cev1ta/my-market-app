@@ -6,7 +6,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.mymarket.dto.CatalogPage;
-import ru.yandex.practicum.mymarket.dto.ItemDto;
 import ru.yandex.practicum.mymarket.dto.Paging;
 import ru.yandex.practicum.mymarket.service.CartAction;
 import ru.yandex.practicum.mymarket.service.CartService;
@@ -18,12 +17,14 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 @WebMvcTest(CatalogController.class)
 class CatalogControllerTest {
@@ -52,14 +53,15 @@ class CatalogControllerTest {
     }
 
     @Test
-    void changesItemAndReturnsItemTemplate() throws Exception {
+    void changesItemAndRedirectsToGet() throws Exception {
         when(sessionCart.id(any())).thenReturn("cart");
-        when(catalog.get("cart", 1)).thenReturn(new ItemDto(1, "Товар", "Описание", "images/mug.svg", 100, 1));
 
         mvc.perform(post("/items/1").param("action", "PLUS"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("item"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/1"));
 
         verify(carts).change("cart", 1, CartAction.PLUS);
+        verifyNoMoreInteractions(carts);
+        verifyNoInteractions(catalog);
     }
 }

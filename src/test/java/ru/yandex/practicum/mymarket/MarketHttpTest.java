@@ -37,7 +37,13 @@ class MarketHttpTest {
                             .header("Content-Type", "application/x-www-form-urlencoded")
                             .POST(HttpRequest.BodyPublishers.ofString("action=PLUS")).build(),
                     HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, add.statusCode());
+            assertEquals(302, add.statusCode());
+            URI itemUri = URI.create(base).resolve(add.headers().firstValue("Location").orElseThrow());
+            for (int refresh = 0; refresh < 2; refresh++) {
+                var item = client.send(HttpRequest.newBuilder(itemUri).GET().build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, item.statusCode());
+            }
             var buy = client.send(HttpRequest.newBuilder(URI.create(base + "/buy"))
                             .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(302, buy.statusCode());
@@ -47,6 +53,7 @@ class MarketHttpTest {
             assertEquals(200, order.statusCode());
             assertTrue(order.body().contains("Успешная покупка"));
             assertTrue(order.body().contains("3500"));
+            assertTrue(order.body().contains("src=\"/images/backpack.svg\""));
         }
     }
 }

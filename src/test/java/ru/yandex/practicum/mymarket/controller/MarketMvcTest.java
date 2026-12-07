@@ -2,6 +2,8 @@ package ru.yandex.practicum.mymarket.controller;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,10 +14,14 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.mymarket.model.Product;
 import ru.yandex.practicum.mymarket.repository.ProductRepository;
+import ru.yandex.practicum.mymarket.dto.ItemDto;
+
+import java.util.List;
 
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -66,20 +72,67 @@ class MarketMvcTest {
         mvc.perform(get("/items/{id}", product.getId()).session(session))
                 .andExpect(status().isOk()).andExpect(view().name("item"));
         mvc.perform(post("/items/{id}", product.getId()).session(session).param("action", "PLUS"))
-                .andExpect(status().isOk()).andExpect(view().name("item"));
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/items/" + product.getId()));
         mvc.perform(get("/cart/items").session(session))
                 .andExpect(status().isOk()).andExpect(view().name("cart"))
                 .andExpect(model().attribute("total", 500L));
         mvc.perform(post("/cart/items").session(session).param("id", product.getId().toString()).param("action", "DELETE"))
-                .andExpect(status().isOk()).andExpect(model().attribute("total", 0L));
-        mvc.perform(get("/cart").session(session)).andExpect(status().isOk());
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/cart/items"));
+        mvc.perform(get("/cart").session(session)).andExpect(status().isOk())
+                .andExpect(model().attribute("total", 0L));
+    }
+
+    @Test
+    void refreshingItemAfterRedirectDoesNotRepeatQuantityChange() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String path = "/items/" + product.getId();
+        mvc.perform(post(path).session(session).param("action", "PLUS"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl(path));
+
+        for (int refresh = 0; refresh < 2; refresh++) {
+            var result = mvc.perform(get(path).session(session))
+                    .andExpect(status().isOk()).andReturn();
+            ItemDto item = (ItemDto) result.getModelAndView().getModel().get("item");
+            assertEquals(1, item.count());
+        }
+
+        mvc.perform(post(path).session(session).param("action", "MINUS"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl(path));
+        for (int refresh = 0; refresh < 2; refresh++) {
+            var result = mvc.perform(get(path).session(session))
+                    .andExpect(status().isOk()).andReturn();
+            ItemDto item = (ItemDto) result.getModelAndView().getModel().get("item");
+            assertEquals(0, item.count());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"PLUS,3", "MINUS,1", "DELETE,0"})
+    void refreshingCartAfterRedirectDoesNotRepeatAction(String action, int expectedCount) throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/items/{id}", product.getId()).session(session).param("action", "PLUS"))
+                    .andExpect(status().is3xxRedirection());
+        }
+        mvc.perform(post("/cart/items").session(session)
+                        .param("id", product.getId().toString()).param("action", action))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cart/items"));
+
+        for (int refresh = 0; refresh < 2; refresh++) {
+            var result = mvc.perform(get("/cart/items").session(session))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("total", expectedCount * 500L)).andReturn();
+            List<?> items = (List<?>) result.getModelAndView().getModel().get("items");
+            assertEquals(expectedCount, items.stream().map(ItemDto.class::cast).mapToInt(ItemDto::count).sum());
+        }
     }
 
     @Test
     void completesPurchaseAndDisplaysOrderPages() throws Exception {
         MockHttpSession session = new MockHttpSession();
         mvc.perform(post("/items/{id}", product.getId()).session(session).param("action", "PLUS"))
-                .andExpect(status().isOk());
+                .andExpect(status().is3xxRedirection());
         String location = mvc.perform(post("/buy").session(session))
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
         assertNotNull(location);
@@ -101,7 +154,7 @@ class MarketMvcTest {
     void isolatesBrowserSessions() throws Exception {
         MockHttpSession first = new MockHttpSession();
         mvc.perform(post("/items/{id}", product.getId()).session(first).param("action", "PLUS"))
-                .andExpect(status().isOk());
+                .andExpect(status().is3xxRedirection());
         mvc.perform(get("/cart/items").session(new MockHttpSession()))
                 .andExpect(status().isOk()).andExpect(model().attribute("total", 0L));
     }
