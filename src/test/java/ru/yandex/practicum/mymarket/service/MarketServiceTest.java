@@ -105,10 +105,13 @@ class MarketServiceTest {
     void preservesOrderSnapshotsAfterCatalogChanges() {
         carts.change(cartId, product.getId(), CartAction.PLUS);
         long id = orders.buy(cartId);
-        jdbc.update("UPDATE products SET title = ?, price = ? WHERE id = ?", "Другой товар", 999L, product.getId());
+        jdbc.update("UPDATE products SET title = ?, price = ?, image_path = ? WHERE id = ?",
+                "Другой товар", 999L, "images/ball.svg", product.getId());
         var order = orders.get(cartId, id);
         assertEquals("Кружка", order.items().getFirst().title());
         assertEquals(500, order.items().getFirst().price());
+        assertEquals("images/mug.svg", order.items().getFirst().imgPath());
+        assertEquals("images/mug.svg", orders.list(cartId).getFirst().items().getFirst().imgPath());
         assertEquals(500, order.totalSum());
     }
 

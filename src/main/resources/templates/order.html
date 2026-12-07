@@ -35,6 +35,8 @@
     <div class="row p-2" th:each="item : ${order.items()}">
         <div class="col">
             <div class="card">
+                <img class="p-2" th:src="@{/{path}(path=${item.imgPath()})}"
+                     th:alt="${item.title()}" width="300" height="300">
                 <div class="card-header">
                     <b th:text="${item.title()}"></b>
                 </div>

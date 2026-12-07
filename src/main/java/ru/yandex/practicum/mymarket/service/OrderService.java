@@ -44,7 +44,7 @@ public class OrderService {
 
     private OrderDto toDto(PurchaseOrder order) {
         return new OrderDto(order.getId(), order.getItems().stream().map(line -> new OrderItemDto(
-                line.getProductId(), line.getTitle(), line.getPrice(), line.getQuantity())).toList(),
+                line.getProductId(), line.getTitle(), line.getImagePath(), line.getPrice(), line.getQuantity())).toList(),
                 order.getTotalSum());
     }
 }

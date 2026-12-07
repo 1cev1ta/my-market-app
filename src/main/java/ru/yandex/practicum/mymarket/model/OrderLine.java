@@ -23,6 +23,8 @@ public class OrderLine {
     private long productId;
     @Column(nullable = false, length = 200)
     private String title;
+    @Column(name = "image_path", nullable = false, length = 255)
+    private String imagePath;
     @Column(nullable = false)
     private long price;
     @Column(nullable = false)
@@ -35,6 +37,7 @@ public class OrderLine {
         this.order = order;
         this.productId = product.getId();
         this.title = product.getTitle();
+        this.imagePath = product.getImagePath();
         this.price = product.getPrice();
         this.quantity = quantity;
     }
@@ -49,6 +52,10 @@ public class OrderLine {
 
     public long getPrice() {
         return price;
+    }
+
+    public String getImagePath() {
+        return imagePath;
     }
 
     public int getQuantity() {

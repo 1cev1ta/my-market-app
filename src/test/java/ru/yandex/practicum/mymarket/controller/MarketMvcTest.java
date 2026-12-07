@@ -86,7 +86,9 @@ class MarketMvcTest {
         mvc.perform(get(location).session(session))
                 .andExpect(status().isOk()).andExpect(view().name("order"))
                 .andExpect(model().attribute("newOrder", true))
-                .andExpect(content().string(containsString("Успешная покупка")));
+                .andExpect(content().string(containsString("Успешная покупка")))
+                .andExpect(content().string(containsString("src=\"/images/mug.svg\"")))
+                .andExpect(content().string(containsString("alt=\"Тестовая кружка\"")));
         mvc.perform(get("/orders").session(session))
                 .andExpect(status().isOk()).andExpect(view().name("orders"))
                 .andExpect(content().string(containsString("Тестовая кружка")));
