@@ -10,6 +10,7 @@ import ru.yandex.practicum.mymarket.service.CatalogService;
 
 import java.util.List;
 import java.util.Map;
+import reactor.core.publisher.Mono;
 
 @RestController
 public class ImportController {
@@ -21,7 +22,7 @@ public class ImportController {
 
     @PostMapping("/catalog/import")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Integer> importProducts(@RequestBody List<ProductInput> products) {
-        return Map.of("imported", catalog.importProducts(products));
+    public Mono<Map<String, Integer>> importProducts(@RequestBody List<ProductInput> products) {
+        return catalog.importProducts(products).map(count -> Map.of("imported", count));
     }
 }

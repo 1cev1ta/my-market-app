@@ -1,5 +1,5 @@
 spring:
-  datasource:
-    url: jdbc:h2:mem:market-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+  r2dbc:
+    url: r2dbc:h2:mem:///market-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
     username: sa
     password: ""

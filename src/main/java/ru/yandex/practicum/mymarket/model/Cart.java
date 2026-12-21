@@ -1,25 +1,8 @@
 package ru.yandex.practicum.mymarket.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Column;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Entity
-@Table(name = "carts")
-public class Cart {
-    @Id
-    @Column(length = 36)
-    private String id;
-
-    protected Cart() {
-    }
-
-    public Cart(String id) {
-        this.id = id;
-    }
-
-    public String getId() {
-        return id;
-    }
+@Table("carts")
+public record Cart(@Id String id) {
 }
