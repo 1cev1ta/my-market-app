@@ -1,0 +1,11 @@
+services:
+  market:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - market-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  market-data:
