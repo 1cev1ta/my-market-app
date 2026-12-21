@@ -1,16 +1,11 @@
 package ru.yandex.practicum.mymarket.repository;
 
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import ru.yandex.practicum.mymarket.model.PurchaseOrder;
 
-import java.util.List;
-import java.util.Optional;
-
-public interface OrderRepository extends JpaRepository<PurchaseOrder, Long> {
-    @EntityGraph(attributePaths = "items")
-    List<PurchaseOrder> findByCartIdOrderByIdDesc(String cartId);
-
-    @EntityGraph(attributePaths = "items")
-    Optional<PurchaseOrder> findByIdAndCartId(long id, String cartId);
+public interface OrderRepository extends ReactiveCrudRepository<PurchaseOrder, Long> {
+    Flux<PurchaseOrder> findByCartIdOrderByIdDesc(String cartId);
+    Mono<PurchaseOrder> findByIdAndCartId(long id, String cartId);
 }
