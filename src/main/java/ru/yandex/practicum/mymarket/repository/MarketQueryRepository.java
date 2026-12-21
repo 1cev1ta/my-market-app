@@ -20,8 +20,8 @@ public class MarketQueryRepository {
                        COALESCE(c.quantity, 0) AS quantity
                 FROM products p
                 LEFT JOIN cart_lines c ON c.product_id = p.id AND c.cart_id = :cartId
-                WHERE LOWER(p.title) LIKE :pattern ESCAPE '\'
-                   OR LOWER(p.description) LIKE :pattern ESCAPE '\'
+                WHERE LOWER(p.title) LIKE :pattern ESCAPE '\\'
+                   OR LOWER(p.description) LIKE :pattern ESCAPE '\\'
                 ORDER BY """ + " " + sort.orderBy() + " LIMIT :limit OFFSET :offset")
                 .bind("cartId", cartId).bind("pattern", pattern)
                 .bind("limit", limit).bind("offset", offset)
