@@ -1,9 +1,11 @@
 package ru.yandex.practicum.mymarket.controller;
 
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.WebUtils;
+import org.springframework.web.server.WebSession;
+import reactor.core.publisher.Mono;
 import ru.yandex.practicum.mymarket.service.CartService;
+
+import java.util.UUID;
 
 @Component
 public class SessionCart {
@@ -14,14 +16,12 @@ public class SessionCart {
         this.carts = carts;
     }
 
-    public String id(HttpSession session) {
-        synchronized (WebUtils.getSessionMutex(session)) {
-            String id = (String) session.getAttribute(ATTRIBUTE);
-            if (id == null) {
-                id = carts.create();
-                session.setAttribute(ATTRIBUTE, id);
-            }
-            return id;
-        }
+    public Mono<String> id(WebSession session) {
+        return Mono.defer(() -> {
+            session.start();
+            String id = (String) session.getAttributes().computeIfAbsent(ATTRIBUTE,
+                    key -> UUID.randomUUID().toString());
+            return carts.ensureExists(id);
+        });
     }
 }
